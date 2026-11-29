@@ -1,5 +1,6 @@
 from collections.abc import Generator
 from contextlib import contextmanager
+import socket
 import threading
 import time
 from unittest import mock
@@ -426,19 +427,31 @@ def test_peer_disconnect(mock_serial: MockSerial) -> None:
         connection.close()
 
 
-def test_peer_disconnect_before_accept(mock_serial: MockSerial) -> None:
+def test_peer_disconnect_before_accept() -> None:
+    accept_ready = threading.Event()
+    release_accept = threading.Event()
     disconnect_event = threading.Event()
+
+    class PausedAcceptMockSerial(MockSerial):
+        def _accept(self) -> socket.socket | None:
+            accept_ready.set()
+            release_accept.wait()
+            return super()._accept()
+
+    mock_serial = PausedAcceptMockSerial()
     connection = YncaConnection(mock_serial.port)
-    mock_serial.disconnect_client()
-    # Allow the accept loop's timeout to elapse before connecting.
-    time.sleep(SHORT_DELAY)
 
     try:
+        assert accept_ready.wait(timeout=2)
+        mock_serial.disconnect_client()
+        release_accept.set()
         connection.connect(disconnect_callback=disconnect_event.set)
         assert disconnect_event.wait(timeout=2)
         assert not connection.connected
     finally:
+        release_accept.set()
         connection.close()
+        mock_serial.close()
 
 
 def test_split_response(mock_serial: MockSerial) -> None:
