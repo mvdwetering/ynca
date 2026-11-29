@@ -164,8 +164,22 @@ class YncaConnection:
                 communication_log_size,
             )
             self._readerthread = _ReaderThread(serial_port, self._protocol)
-            self._protocol.connection_made(serial_port)
-            self._readerthread.start()
+            started = False
+            try:
+                self._protocol.connection_made(serial_port)
+                self._readerthread.start()
+                started = True
+            finally:
+                if not started:
+                    try:
+                        self._protocol.connection_lost(
+                            None, notify_disconnect_callback=False
+                        )
+                    finally:
+                        self._readerthread.close()
+                        self._readerthread = None
+                        self._serial = None
+                        self._protocol = None
         except (serialx.SerialException, OSError, ValueError) as e:
             raise YncaConnectionError from e
         except RuntimeError as e:

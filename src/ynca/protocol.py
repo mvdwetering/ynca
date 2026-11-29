@@ -75,8 +75,9 @@ class YncaProtocol:
         logger.debug("Connected")
 
         self._send_queue = queue.Queue()
-        self._send_thread = threading.Thread(target=self._send_handler, daemon=True)
-        self._send_thread.start()
+        send_thread = threading.Thread(target=self._send_handler, daemon=True)
+        send_thread.start()
+        self._send_thread = send_thread
 
         self._connected = True
         self._keep_alive_pending.clear()

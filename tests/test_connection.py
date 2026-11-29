@@ -84,6 +84,72 @@ def test_connect_runtime_error(mock_serial: MockSerial) -> None:
             connection.connect()
 
 
+def test_reader_start_failure_cleans_up() -> None:
+    serial_port = mock.MagicMock()
+    write_attempted = threading.Event()
+    sender_threads: list[threading.Thread] = []
+    disconnect_callback = mock.MagicMock()
+    connection = YncaConnection("dummy_port")
+
+    def write(_data: bytes) -> int:
+        sender_threads.append(threading.current_thread())
+        write_attempted.set()
+        return len(_data)
+
+    def fail_reader_start() -> None:
+        assert write_attempted.wait(timeout=2)
+        raise RuntimeError
+
+    serial_port.write.side_effect = write
+    with (
+        mock.patch("ynca.connection.serialx.serial_for_url", return_value=serial_port),
+        mock.patch(
+            "ynca.connection._ReaderThread.start", side_effect=fail_reader_start
+        ),
+        pytest.raises(YncaConnectionFailed),
+    ):
+        connection.connect(disconnect_callback=disconnect_callback)
+
+    assert not connection.connected
+    serial_port.close.assert_called_once()
+    disconnect_callback.assert_not_called()
+    assert sender_threads
+    assert not sender_threads[0].is_alive()
+    connection.close()
+
+
+def test_sender_start_failure_cleans_up() -> None:
+    serial_port = mock.MagicMock()
+    disconnect_callback = mock.MagicMock()
+    connection = YncaConnection("dummy_port")
+
+    with (
+        mock.patch("ynca.connection.serialx.serial_for_url", return_value=serial_port),
+        mock.patch("ynca.protocol.threading.Thread.start", side_effect=RuntimeError),
+        pytest.raises(YncaConnectionFailed),
+    ):
+        connection.connect(disconnect_callback=disconnect_callback)
+
+    assert not connection.connected
+    serial_port.close.assert_called_once()
+    disconnect_callback.assert_not_called()
+    connection.close()
+
+    def no_data(_buffer: bytearray, *, timeout: float | None = None) -> int:
+        time.sleep(min(timeout or 0.01, 0.01))
+        return 0
+
+    serial_port.readinto.side_effect = no_data
+    with mock.patch("ynca.connection.serialx.serial_for_url", return_value=serial_port):
+        try:
+            connection.connect(disconnect_callback=disconnect_callback)
+            assert connection.connected
+        finally:
+            connection.close()
+    assert serial_port.close.call_count == 2
+    disconnect_callback.assert_not_called()
+
+
 def test_reconnect_closes_previous_port() -> None:
     serial_ports = [mock.MagicMock(), mock.MagicMock()]
 
