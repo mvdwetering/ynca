@@ -30,6 +30,8 @@ class MockSerial:
         self._stubs: list[MockSerialStub] = []
         self._stubs_lock = threading.Lock()
         self._stop_event = threading.Event()
+        self._disconnect_event = threading.Event()
+        self.received: list[bytes] = []
         self._thread = threading.Thread(target=self._serve, daemon=True)
         self._thread.start()
 
@@ -50,6 +52,9 @@ class MockSerial:
         self._server.close()
         self._thread.join(2)
 
+    def disconnect_client(self) -> None:
+        self._disconnect_event.set()
+
     def _serve(self) -> None:
         client = self._accept()
         if client is None:
@@ -60,7 +65,7 @@ class MockSerial:
             self._serve_client(client)
 
     def _accept(self) -> socket.socket | None:
-        while not self._stop_event.is_set():
+        while not self._stop_event.is_set() and not self._disconnect_event.is_set():
             try:
                 client, _ = self._server.accept()
             except TimeoutError:
@@ -76,7 +81,7 @@ class MockSerial:
 
     def _serve_client(self, client: socket.socket) -> None:
         receive_buffer = bytearray()
-        while not self._stop_event.is_set():
+        while not self._stop_event.is_set() and not self._disconnect_event.is_set():
             try:
                 data = client.recv(4096)
             except TimeoutError:
@@ -91,8 +96,10 @@ class MockSerial:
 
             receive_buffer.extend(data)
             while (line_end := receive_buffer.find(b"\n")) >= 0:
-                request = bytes(receive_buffer[:line_end]).rstrip(b"\r")
+                request = bytes(receive_buffer[: line_end + 1])
                 del receive_buffer[: line_end + 1]
+                self.received.append(request)
+                request = request.rstrip(b"\r\n")
                 self._respond(client, request)
 
     def _respond(self, client: socket.socket, request: bytes) -> None:

@@ -102,15 +102,13 @@ class YncaProtocol:
 
         logger.debug("Connection closed/lost %s", exc)
 
-        if self._send_queue:
-            # There seems to be no way to clear a queue so just read all and add the _EXIT command
+        # There seems to be no way to clear a queue so just read all and add the _EXIT command.
+        while True:
             try:
-                while self._send_queue.get(False):
-                    pass
+                self._send_queue.get_nowait()
             except queue.Empty:
-                pass
-            finally:
-                self._send_queue.put("_EXIT")
+                break
+        self._send_queue.put("_EXIT")
         if self._send_thread:
             self._send_thread.join(2)
             self._send_thread = None

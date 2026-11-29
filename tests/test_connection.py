@@ -377,6 +377,15 @@ def test_send_raw(mock_serial: MockSerial) -> None:
     assert raw_data.calls == 1
 
 
+def test_send_uses_crlf(mock_serial: MockSerial) -> None:
+    with active_connection(mock_serial) as connection:
+        mock_serial.stub(receive_bytes=b"RAW DATA", send_bytes=b"")
+
+        connection.raw("RAW DATA")
+
+    assert b"RAW DATA\r\n" in mock_serial.received
+
+
 def test_send_put(mock_serial: MockSerial) -> None:
     with active_connection(mock_serial) as connection:
         put_data = mock_serial.stub(
@@ -399,6 +408,22 @@ def test_send_get(mock_serial: MockSerial) -> None:
         assert connection.num_commands_sent == 1
 
     assert get_data.calls == 1
+
+
+def test_peer_disconnect(mock_serial: MockSerial) -> None:
+    disconnect_event = threading.Event()
+    disconnect_callback = mock.MagicMock(side_effect=disconnect_event.set)
+    connection = YncaConnection(mock_serial.port)
+
+    try:
+        connection.connect(disconnect_callback=disconnect_callback)
+        mock_serial.disconnect_client()
+
+        assert disconnect_event.wait(timeout=2)
+        assert not connection.connected
+        disconnect_callback.assert_called_once()
+    finally:
+        connection.close()
 
 
 def test_split_response(mock_serial: MockSerial) -> None:

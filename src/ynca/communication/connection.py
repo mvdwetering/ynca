@@ -83,7 +83,6 @@ class YncaConnection:
             or a URL supported by serialx, such as socket://ip:50000.
         """
         self._port = serial_url
-        self._serial: serialx.BaseSerial | None = None
         self._readerthread: _ReaderThread | None = None
         self._protocol: YncaProtocol | None = None
 
@@ -146,7 +145,6 @@ class YncaConnection:
             if self._readerthread:
                 readerthread = self._readerthread
                 self._readerthread = None
-                self._serial = None
                 self._protocol = None
                 readerthread.close()
 
@@ -157,7 +155,6 @@ class YncaConnection:
                 self._port, read_timeout=1, write_timeout=1
             )
             serial_port.open()
-            self._serial = serial_port
             self._protocol = YncaProtocol(
                 self._call_registered_message_callbacks,
                 self._on_disconnect,
@@ -178,7 +175,6 @@ class YncaConnection:
                     finally:
                         self._readerthread.close()
                         self._readerthread = None
-                        self._serial = None
                         self._protocol = None
         except (serialx.SerialException, OSError, ValueError) as e:
             raise YncaConnectionError from e
@@ -189,8 +185,11 @@ class YncaConnection:
         """Close the connection."""
         self._is_closing.set()
 
-        if self._readerthread:
-            self._readerthread.close()
+        readerthread = self._readerthread
+        self._readerthread = None
+        self._protocol = None
+        if readerthread:
+            readerthread.close()
 
     def raw(self, raw_data: str) -> None:
         """Send raw data to the receiver."""
