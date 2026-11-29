@@ -412,7 +412,7 @@ class YncaCommandHandler(socketserver.StreamRequestHandler):
             value = str(value + (amount * (1 if up else -1)))
 
         # CX-A5100 uses "One" instead of "Single"; others use "Single" instead of "One"
-        # TODO: Use protocol version instead of modelname
+        # TODO: Use protocol version instead of modelname  # noqa: FIX002
         if function == "REPEAT" and (
             (model == "CX-A5100" and value == "Single")
             or (model != "CX-A5100" and value == "One")
@@ -445,7 +445,7 @@ class YncaCommandHandler(socketserver.StreamRequestHandler):
         # if (function in ("SHUFFLE", "REPEAT")) and (subunit in ("TIDAL", "DEEZER")):
         #     # TIDAL and probably Deezer (on CX-A5100 at least) does not return response for Shuffle or Repeat changes
         #     # See logs in https://github.com/mvdwetering/yamaha_ynca/issues/441
-        #     return
+        #     return  # noqa: ERA001
 
         if result[0].startswith("@"):
             self._send_ynca_error(result[0])
