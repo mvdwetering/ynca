@@ -10,8 +10,8 @@ import threading
 import time
 from typing import NamedTuple
 
-from .enums import Input
-from .subunits.system import REMOTE_CODE_LENGTH
+from ..enums import Input
+from ..subunits.system import REMOTE_CODE_LENGTH
 
 """Simple socket server to test without a real YNCA device.
 

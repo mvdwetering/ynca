@@ -51,7 +51,7 @@ exclude_also = [
   "if TYPE_CHECKING:",
 ]
 show_missing = true
-omit = ["src/ynca/debug_server.py", "src/ynca/terminal.py"]
+omit = ["src/ynca/tools/*"]
 
 # Debugging tools do not require coverage (for now)
 [tool.pytest.ini_options]
@@ -101,8 +101,8 @@ combine-as-imports = true
 # Ignore `T201` (print not allowed) in files that are intended to be used from CLI.
 "dumper.py" = ["T201"]
 # Ignore `T201` (print not allowed) in files that are intended to be used from CLI.
-"src/ynca/terminal.py" = ["T201"]
-"src/ynca/debug_server.py" = [
+"src/ynca/tools/terminal.py" = ["T201"]
+"src/ynca/tools/debug_server.py" = [
   "ANN001",
   "C901",
   "FBT002",
