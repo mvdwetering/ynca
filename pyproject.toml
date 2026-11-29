@@ -99,6 +99,7 @@ combine-as-imports = true
 [tool.ruff.lint.per-file-ignores]
 # Ignore `T201` (print not allowed) in files that are intended to be used from CLI.
 "dumper.py" = ["T201"]
+"example.py" = ["T201", "S101"]
 # Ignore `T201` (print not allowed) in files that are intended to be used from CLI.
 "src/ynca/tools/terminal.py" = ["T201"]
 "src/ynca/tools/debug_server.py" = [
@@ -110,6 +111,8 @@ combine-as-imports = true
   "SIM102",
   "SLF001",
   "T201",
+  "TD002",
+  "TD003",
 ]
 # debug_server.py started out as a quick hack and needs some work to get it right, until then disable some rule
 "tests/*" = [

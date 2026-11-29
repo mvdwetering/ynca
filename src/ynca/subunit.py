@@ -6,7 +6,6 @@ import logging
 import threading
 from typing import TYPE_CHECKING, Any, Protocol
 
-from .communication.connection import YncaConnection
 from .communication.protocol import YncaProtocol, YncaProtocolStatus
 from .constants import Subunit
 from .enums import Avail
@@ -15,6 +14,8 @@ from .function import Cmd, EnumFunctionMixin, FunctionMixinBase
 
 if TYPE_CHECKING:  # pragma: no cover
     from collections.abc import Callable
+
+    from .communication.connection import YncaConnection
 
 logger = logging.getLogger(__name__)
 

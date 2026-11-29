@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
-"""Example of basic YncaApi usage"""
+"""Example of basic YncaApi usage."""
 
 import argparse
+import logging
 import sys
 import time
-import logging
+from typing import Any
 
-from ynca import YncaApi, Mute, YncaException, Pwr
+from ynca import Mute, Pwr, YncaApi, YncaException
 
 ZONE_SUBUNITS = ["main", "zone2", "zone3", "zone4"]
 
@@ -44,10 +45,10 @@ if __name__ == "__main__":
         print(f"-- Details: {e}")
         sys.exit(1)
 
-    def updated_sys(function, value):
+    def updated_sys(function: str, value: Any) -> None:
         print(f"- Update SYS {function}, {value}")
 
-    def updated_main(function, value):
+    def updated_main(function: str, value: Any) -> None:
         print(f"- Update MAIN {function}, {value}")
 
     assert receiver.sys is not None
