@@ -65,7 +65,7 @@ class MockSerial:
             self._serve_client(client)
 
     def _accept(self) -> socket.socket | None:
-        while not self._stop_event.is_set() and not self._disconnect_event.is_set():
+        while not self._stop_event.is_set():
             try:
                 client, _ = self._server.accept()
             except TimeoutError:

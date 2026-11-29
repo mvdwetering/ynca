@@ -426,6 +426,21 @@ def test_peer_disconnect(mock_serial: MockSerial) -> None:
         connection.close()
 
 
+def test_peer_disconnect_before_accept(mock_serial: MockSerial) -> None:
+    disconnect_event = threading.Event()
+    connection = YncaConnection(mock_serial.port)
+    mock_serial.disconnect_client()
+    # Allow the accept loop's timeout to elapse before connecting.
+    time.sleep(SHORT_DELAY)
+
+    try:
+        connection.connect(disconnect_callback=disconnect_event.set)
+        assert disconnect_event.wait(timeout=2)
+        assert not connection.connected
+    finally:
+        connection.close()
+
+
 def test_split_response(mock_serial: MockSerial) -> None:
     with active_connection(mock_serial) as connection:
         mock_serial.stub(
