@@ -40,7 +40,7 @@ dev = [
   "pytest>=7.0.0",
   "pytest-cov",
   "pytest-mock",
-  "black==26.3.1",
+  "black==26.10.1",
 ]
 
 [tool.coverage.report]
