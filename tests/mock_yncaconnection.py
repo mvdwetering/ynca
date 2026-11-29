@@ -1,7 +1,7 @@
 from typing import Any
 from unittest import mock
 
-from ynca.connection import YncaProtocolStatus
+from ynca.communication.protocol import YncaProtocolStatus
 
 
 class YncaConnectionMock(mock.MagicMock):

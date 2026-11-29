@@ -5,7 +5,8 @@ import logging
 import threading
 from typing import TYPE_CHECKING, cast
 
-from .connection import YncaConnection, YncaProtocol, YncaProtocolStatus
+from .communication.connection import YncaConnection
+from .communication.protocol import YncaProtocol, YncaProtocolStatus
 from .constants import Subunit
 from .errors import (
     YncaConnectionError,

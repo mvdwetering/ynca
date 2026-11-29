@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING, cast
 import serial  # type: ignore[import-untyped]
 import serial.threaded  # type: ignore[import-untyped]
 
-from .errors import YncaConnectionError, YncaConnectionFailed
+from ..errors import YncaConnectionError, YncaConnectionFailed
 from .protocol import YncaProtocol, YncaProtocolStatus
 
 if TYPE_CHECKING:  # pragma: no cover

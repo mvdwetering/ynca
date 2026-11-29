@@ -8,7 +8,8 @@ from mock_serial import MockSerial  # type: ignore[import]
 import pytest
 import serial
 
-from ynca.connection import YncaConnection, YncaProtocolStatus
+from ynca.communication.connection import YncaConnection
+from ynca.communication.protocol import YncaProtocol, YncaProtocolStatus
 from ynca.errors import YncaConnectionError, YncaConnectionFailed
 
 SHORT_DELAY = 0.5
@@ -284,8 +285,6 @@ def test_get_communication_log_items(mock_serial: MockSerial) -> None:
 
 def test_keep_alive(mock_serial: MockSerial) -> None:
     # Tweak the internal keep-alive interval to keep test short
-    from ynca.connection import YncaProtocol
-
     YncaProtocol.KEEP_ALIVE_INTERVAL = 2  # type: ignore[attr-defined]
 
     with active_connection(mock_serial, communication_log_size=100) as connection:

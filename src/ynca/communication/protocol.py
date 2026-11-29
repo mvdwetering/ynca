@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 import serial  # type: ignore[import-untyped]
 import serial.threaded  # type: ignore[import-untyped]
 
-from .helpers import RingBuffer
+from ..helpers import RingBuffer
 
 if TYPE_CHECKING:  # pragma: no cover
     from collections.abc import Callable
