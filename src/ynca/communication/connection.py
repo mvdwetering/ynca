@@ -59,9 +59,13 @@ class _ReaderThread(threading.Thread):
     def close(self) -> None:
         self._suppress_disconnect_callback.set()
         self.stop()
-        if self.ident is not None and threading.current_thread() is not self:
-            self.join(2)
-        self._serial_port.close()
+        try:
+            if self.ident is None:
+                self._protocol.connection_lost(None, notify_disconnect_callback=False)
+            elif threading.current_thread() is not self:
+                self.join(2)
+        finally:
+            self._serial_port.close()
 
 
 class YncaConnection:
@@ -127,6 +131,13 @@ class YncaConnection:
         if self._disconnect_callback and not self._is_closing.is_set():
             self._disconnect_callback()
 
+    def _cleanup(self) -> None:
+        readerthread = self._readerthread
+        self._readerthread = None
+        self._protocol = None
+        if readerthread:
+            readerthread.close()
+
     def connect(
         self,
         disconnect_callback: Callable[[], None] | None = None,
@@ -142,12 +153,7 @@ class YncaConnection:
             Get the logged items with the `get_communication_log_items` method
         """
         try:
-            if self._readerthread:
-                readerthread = self._readerthread
-                self._readerthread = None
-                self._protocol = None
-                readerthread.close()
-
+            self._cleanup()
             self._is_closing.clear()
             self._disconnect_callback = disconnect_callback
 
@@ -168,14 +174,7 @@ class YncaConnection:
                 started = True
             finally:
                 if not started:
-                    try:
-                        self._protocol.connection_lost(
-                            None, notify_disconnect_callback=False
-                        )
-                    finally:
-                        self._readerthread.close()
-                        self._readerthread = None
-                        self._protocol = None
+                    self._cleanup()
         except (serialx.SerialException, OSError, ValueError) as e:
             raise YncaConnectionError from e
         except RuntimeError as e:
@@ -184,12 +183,7 @@ class YncaConnection:
     def close(self) -> None:
         """Close the connection."""
         self._is_closing.set()
-
-        readerthread = self._readerthread
-        self._readerthread = None
-        self._protocol = None
-        if readerthread:
-            readerthread.close()
+        self._cleanup()
 
     def raw(self, raw_data: str) -> None:
         """Send raw data to the receiver."""
