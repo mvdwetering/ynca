@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 
 import serialx
 
-from .errors import YncaConnectionError, YncaConnectionFailed
+from ..errors import YncaConnectionError, YncaConnectionFailed
 from .protocol import YncaProtocol, YncaProtocolStatus
 
 if TYPE_CHECKING:  # pragma: no cover

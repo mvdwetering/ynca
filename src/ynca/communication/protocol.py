@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 
 import serialx
 
-from .helpers import RingBuffer
+from ..helpers import RingBuffer
 
 if TYPE_CHECKING:  # pragma: no cover
     from collections.abc import Callable

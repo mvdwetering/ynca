@@ -7,7 +7,8 @@ from unittest import mock
 import pytest
 import serialx
 
-from ynca.connection import YncaConnection, YncaProtocolStatus
+from ynca.communication.connection import YncaConnection
+from ynca.communication.protocol import YncaProtocol, YncaProtocolStatus
 from ynca.errors import YncaConnectionError, YncaConnectionFailed
 
 from .mock_serialx import MockSerial
@@ -76,7 +77,7 @@ def test_connect_invalid_port() -> None:
 
 def test_connect_runtime_error(mock_serial: MockSerial) -> None:
     with mock.patch(
-        "ynca.connection.serialx.serial_for_url",
+        "ynca.communication.connection.serialx.serial_for_url",
         side_effect=RuntimeError("Runtime error"),
     ):
         connection = YncaConnection(mock_serial.port)
@@ -102,9 +103,13 @@ def test_reader_start_failure_cleans_up() -> None:
 
     serial_port.write.side_effect = write
     with (
-        mock.patch("ynca.connection.serialx.serial_for_url", return_value=serial_port),
         mock.patch(
-            "ynca.connection._ReaderThread.start", side_effect=fail_reader_start
+            "ynca.communication.connection.serialx.serial_for_url",
+            return_value=serial_port,
+        ),
+        mock.patch(
+            "ynca.communication.connection._ReaderThread.start",
+            side_effect=fail_reader_start,
         ),
         pytest.raises(YncaConnectionFailed),
     ):
@@ -124,8 +129,14 @@ def test_sender_start_failure_cleans_up() -> None:
     connection = YncaConnection("dummy_port")
 
     with (
-        mock.patch("ynca.connection.serialx.serial_for_url", return_value=serial_port),
-        mock.patch("ynca.protocol.threading.Thread.start", side_effect=RuntimeError),
+        mock.patch(
+            "ynca.communication.connection.serialx.serial_for_url",
+            return_value=serial_port,
+        ),
+        mock.patch(
+            "ynca.communication.protocol.threading.Thread.start",
+            side_effect=RuntimeError,
+        ),
         pytest.raises(YncaConnectionFailed),
     ):
         connection.connect(disconnect_callback=disconnect_callback)
@@ -140,7 +151,9 @@ def test_sender_start_failure_cleans_up() -> None:
         return 0
 
     serial_port.readinto.side_effect = no_data
-    with mock.patch("ynca.connection.serialx.serial_for_url", return_value=serial_port):
+    with mock.patch(
+        "ynca.communication.connection.serialx.serial_for_url", return_value=serial_port
+    ):
         try:
             connection.connect(disconnect_callback=disconnect_callback)
             assert connection.connected
@@ -160,7 +173,9 @@ def test_reconnect_closes_previous_port() -> None:
     for serial_port in serial_ports:
         serial_port.readinto.side_effect = no_data
 
-    with mock.patch("ynca.connection.serialx.serial_for_url", side_effect=serial_ports):
+    with mock.patch(
+        "ynca.communication.connection.serialx.serial_for_url", side_effect=serial_ports
+    ):
         connection = YncaConnection("dummy_port")
         try:
             connection.connect()
@@ -195,7 +210,9 @@ def test_reconnect_preserves_disconnect_callback() -> None:
     first_callback = mock.MagicMock(side_effect=connection.close)
     second_callback = mock.MagicMock(side_effect=close_and_signal)
 
-    with mock.patch("ynca.connection.serialx.serial_for_url", side_effect=serial_ports):
+    with mock.patch(
+        "ynca.communication.connection.serialx.serial_for_url", side_effect=serial_ports
+    ):
         try:
             connection.connect(disconnect_callback=first_callback)
             connection.connect(disconnect_callback=second_callback)
@@ -229,7 +246,9 @@ def test_disconnect() -> None:
 
     mock_ser.readinto.side_effect = controlled_readinto
 
-    with mock.patch("ynca.connection.serialx.serial_for_url", return_value=mock_ser):
+    with mock.patch(
+        "ynca.communication.connection.serialx.serial_for_url", return_value=mock_ser
+    ):
         connection = YncaConnection("dummy_port")
 
         try:
@@ -263,7 +282,9 @@ def test_disconnect_oserror() -> None:
 
     mock_ser.readinto.side_effect = controlled_readinto
 
-    with mock.patch("ynca.connection.serialx.serial_for_url", return_value=mock_ser):
+    with mock.patch(
+        "ynca.communication.connection.serialx.serial_for_url", return_value=mock_ser
+    ):
         connection = YncaConnection("dummy_port")
 
         try:
@@ -297,7 +318,9 @@ def test_disconnect_callback_can_close_connection() -> None:
 
     mock_ser.readinto.side_effect = controlled_readinto
 
-    with mock.patch("ynca.connection.serialx.serial_for_url", return_value=mock_ser):
+    with mock.patch(
+        "ynca.communication.connection.serialx.serial_for_url", return_value=mock_ser
+    ):
         connection.connect(disconnect_callback=disconnect_callback)
         read_should_fail.set()
 
@@ -327,7 +350,9 @@ def test_send_error(error_type: type[Exception]) -> None:
     mock_ser.write.side_effect = controlled_write
     mock_ser.readinto.side_effect = no_data
 
-    with mock.patch("ynca.connection.serialx.serial_for_url", return_value=mock_ser):
+    with mock.patch(
+        "ynca.communication.connection.serialx.serial_for_url", return_value=mock_ser
+    ):
         connection = YncaConnection("dummy_port")
         try:
             connection.connect(disconnect_callback=disconnect_callback)
@@ -489,8 +514,6 @@ def test_get_communication_log_items(mock_serial: MockSerial) -> None:
 
 def test_keep_alive(mock_serial: MockSerial) -> None:
     # Tweak the internal keep-alive interval to keep test short
-    from ynca.connection import YncaProtocol
-
     YncaProtocol.KEEP_ALIVE_INTERVAL = 2  # type: ignore[attr-defined]
 
     with active_connection(mock_serial, communication_log_size=100) as connection:

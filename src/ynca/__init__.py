@@ -2,7 +2,8 @@ import logging
 
 # Import intended API so it is easily accessible through `from ynca import Something`
 from .api import YncaApi, YncaConnectionCheckResult
-from .connection import YncaConnection, YncaProtocolStatus
+from .communication.connection import YncaConnection
+from .communication.protocol import YncaProtocolStatus
 from .enums import (
     AdaptiveDrc,
     Avail,

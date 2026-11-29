@@ -2,7 +2,8 @@
 import re
 import sys
 
-from .connection import YncaConnection, YncaProtocolStatus
+from ..communication.connection import YncaConnection
+from ..communication.protocol import YncaProtocolStatus
 
 PROMPT = ">> "
 
