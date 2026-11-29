@@ -45,14 +45,12 @@ class FmFreqFunctionMixin:
 
 
 class MemFunctionMixin:
-
     def mem(self: SubunitBaseMixinProtocol, parameter: int | None = None) -> None:
         """Store preset in memory slot, parameter is a slot number 1-40 or None to select a slot automatically."""
         self._put("MEM", "Auto" if parameter is None else str(parameter))
 
 
 class PlaybackFunctionMixin:
-
     def playback(self: SubunitBaseMixinProtocol, parameter: Playback) -> None:
         """Change playback state."""
         self._put("PLAYBACK", parameter.value)
@@ -68,7 +66,6 @@ class PresetFunctionMixin:
 
 
 class PresetUpDownFunctionMixin:
-
     def preset_up(self: SubunitBaseMixinProtocol) -> None:
         """Select next available preset."""
         self._put("PRESET", "Up")

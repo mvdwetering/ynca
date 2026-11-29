@@ -113,7 +113,6 @@ class FunctionMixinBase(ABC, Generic[T]):
 
 
 class EnumFunctionMixin(FunctionMixinBase[E], Generic[E]):
-
     def __init__(
         self,
         datatype: type[E],
@@ -130,7 +129,6 @@ class EnumFunctionMixin(FunctionMixinBase[E], Generic[E]):
 
 
 class StrFunctionMixin(FunctionMixinBase[str]):
-
     def __init__(
         self,
         cmd: Cmd = Cmd.GET | Cmd.PUT,
@@ -147,7 +145,6 @@ class StrFunctionMixin(FunctionMixinBase[str]):
 
 
 class IntFunctionMixin(FunctionMixinBase[int]):
-
     def __init__(
         self,
         command_type: Cmd = Cmd.GET | Cmd.PUT,
@@ -164,7 +161,6 @@ class IntFunctionMixin(FunctionMixinBase[int]):
 
 
 class FloatFunctionMixin(FunctionMixinBase[float]):
-
     def __init__(
         self,
         cmd: Cmd = Cmd.GET | Cmd.PUT,
@@ -181,7 +177,6 @@ class FloatFunctionMixin(FunctionMixinBase[float]):
 
 
 class EnumOrFloatFunctionMixin(FunctionMixinBase, Generic[E]):
-
     def __init__(
         self,
         datatype: type[E],
@@ -222,7 +217,6 @@ class EnumOrIntFunctionMixin(FunctionMixinBase, Generic[E]):
 
 
 class TimedeltaFunctionMixin(FunctionMixinBase[timedelta]):
-
     def __init__(
         self,
         cmd: Cmd = Cmd.GET | Cmd.PUT,

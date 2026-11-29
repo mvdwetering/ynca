@@ -386,7 +386,6 @@ class YncaCommandHandler(socketserver.StreamRequestHandler):
         )
 
     def handle_put(self, subunit, function, value) -> None:
-
         model = self.store.get_data("SYS", "MODELNAME")
 
         # Just eat remote codes as they don't give responses
@@ -451,7 +450,6 @@ class YncaCommandHandler(socketserver.StreamRequestHandler):
         if result[0].startswith("@"):
             self._send_ynca_error(result[0])
         elif result[1]:  # Value change so send a report
-
             # Send (possibly multiple) responses
             if response_functions := related_functions_table.get(function):
                 for response_function in response_functions:

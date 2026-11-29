@@ -113,9 +113,9 @@ def test_disconnect() -> None:
             # which the ReaderThread detects and routes to connection_lost().
             read_should_fail.set()
 
-            assert disconnect_event.wait(
-                timeout=2.0
-            ), "Disconnect callback not called within timeout"
+            assert disconnect_event.wait(timeout=2.0), (
+                "Disconnect callback not called within timeout"
+            )
         finally:
             connection.close()
 
@@ -149,9 +149,9 @@ def test_disconnect_oserror() -> None:
 
         in_waiting_should_fail.set()
 
-        assert disconnect_event.wait(
-            timeout=2.0
-        ), "Disconnect callback not called within timeout"
+        assert disconnect_event.wait(timeout=2.0), (
+            "Disconnect callback not called within timeout"
+        )
 
     assert disconnect_callback.call_count == 1
 

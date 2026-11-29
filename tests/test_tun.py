@@ -158,7 +158,6 @@ def test_mem(connection: YncaConnectionMock, initialized_tun: Tun) -> None:
 
 
 def test_searchmode(connection: YncaConnectionMock, initialized_tun: Tun) -> None:
-
     # Updates from device
     connection.send_protocol_message(SUBUNIT, "SEARCHMODE", "Preset")
     assert initialized_tun.searchmode == TunSearchMode.PRESET

@@ -91,7 +91,6 @@ def test_multiconverter() -> None:
 
 
 def test_timedeltaornoneconverter() -> None:
-
     c = TimedeltaOrNoneConverter()
     assert c.to_str(None) == ""
     assert c.to_str(timedelta(seconds=1)) == "0:01"
