@@ -5,11 +5,6 @@ Package to control Yamaha receivers that support the YNCA protocol.
 >Note that only 1 YNCA connection to a receiver can be made at the time. This is a restriction on the receiver side, not this library.
 >It is usually not a problem since the Yamaha AV Control App uses a different protocol which can be used at the same time, but something to be aware of when testing the library.
 
-> Announcement: I have replaced my receiver with a new one which is not a Yamaha.
->
-> What does that mean for this package?
-> In general there is not a lot of maintenance needed, so I intend to keep it working, do small fixes and answer questions, but won't do big reworks anymore e.g. making an async version. To make it easier for others to contribute and submit PRs I [documented some details about the development and protocol](docs).
-
 ## Working models
 
 Unfortunately, Yamaha does not mention in the manuals if a model supports the YNCA protocol that this library uses.
@@ -25,38 +20,38 @@ If your receiver works and is not in the list, please post a message in the [dis
 | Year | Series | Models |
 | --- | --- | --- |
 | 2010 | AVENTAGE | RX-A700, RX-A800, RX-A1000, RX-A2000, RX-A3000 |
-|| RX-V | RX-V867, RX-V1067, RX-V2067, RX-V3067 |
-|| HTR | HTR-8063 |
+| | RX-V | RX-V867, RX-V1067, RX-V2067, RX-V3067 |
+| | HTR | HTR-8063 |
 | 2011 | AVENTAGE | RX-A710, RX-A810, RX-A1010, RX-A2010, RX-A3010 |
-|| RX-V | RX-V671, RX-V771, RX-V871, RX-V1071, RX-V2071, RX-V3071 |
-|| HTR | HTR-6064 |
+| | RX-V | RX-V671, RX-V771, RX-V871, RX-V1071, RX-V2071, RX-V3071 |
+| | HTR | HTR-6064 |
 | 2012 | AVENTAGE | RX-A720, RX-A820, RX-A1020, RX-A2020, RX-A3020 |
-|| RX-V | RX-V473, RX-V573, RX-V673, RX-V773 |
-|| HTR | HTR-4065, HTR-7065 |
+| | RX-V | RX-V473, RX-V573, RX-V673, RX-V773 |
+| | HTR | HTR-4065, HTR-7065 |
 | 2013 | AVENTAGE | RX-A730, RX-A830, RX-A1030, RX-A2030, RX-A3030 |
-|| RX-V | RX-V475, RX-V575, RX-V675, RX-V775, RX-V1075, RX-V2075, RX-V3075 |
-|| HTR | HTR-4066 |
-|| Other | CX-A5000, R-N500, RX-V500D, RX-S600D |
+| | RX-V | RX-V475, RX-V575, RX-V675, RX-V775, RX-V1075, RX-V2075, RX-V3075 |
+| | HTR | HTR-4066 |
+| | Other | CX-A5000, R-N500, RX-V500D, RX-S600D |
 | 2014 | AVENTAGE | RX-A740, RX-A840, RX-A1040, RX-A2040, RX-A3040 |
-|| RX-V | RX-V477, RX-V677, RX-V777, RX-V1077, RX-V2077, RX-V3077 |
+| | RX-V | RX-V477, RX-V677, RX-V777, RX-V1077, RX-V2077, RX-V3077 |
 | 2015 | AVENTAGE | RX-AS710D, RX-A750, RX-A850, RX-A2050, RX-A3050 |
-|| RX-V | RX-V679 |
-|| Other | CX-A5100, RX-S601D |
+| | RX-V | RX-V679 |
+| | Other | CX-A5100, RX-S601D |
 | 2016 | AVENTAGE | RX-A660, RX-A1060 |
-|| RX-V | RX-V481D, RX-V581, RX-V681 |
-|| TSR | TSR-7810 |
-|| Other | WXC-50 |
+| | RX-V | RX-V481D, RX-V581, RX-V681 |
+| | TSR | TSR-7810 |
+| | Other | WXC-50 |
 | 2017 | AVENTAGE | RX-A870, RX-A2070, RX-A3070 |
-|| RX-V | RX-V483, RX-V683 |
-|| HTR | HTR-4071 |
+| | RX-V | RX-V483, RX-V683 |
+| | HTR | HTR-4071 |
 | 2018 | AVENTAGE | RX-A880, RX-A3080 |
-|| RX-V | RX-V585, RX-V685, RX-V1085 |
-|| HTR | HTR-4072 |
-|| TSR | TSR-7850 |
-|| Other | CX-A5200 |
+| | RX-V | RX-V585, RX-V685, RX-V1085 |
+| | HTR | HTR-4072 |
+| | TSR | TSR-7850 |
+| | Other | CX-A5200 |
 | 2020 | AVENTAGE | RX-A2A, RX-A4A, RX-A6A |
-|| RX-V | RX-V4A, RX-V6A |
-|| TSR | TSR-700 |
+| | RX-V | RX-V4A, RX-V6A |
+| | TSR | TSR-700 |
 
 ## Installation
 
@@ -88,9 +83,10 @@ It is technically not really related to the protocol, but since there seems to b
 ## Example usage
 
 ```python
-# Create a YncaApi class by specifying the port on your receiver.
-# Port could also be e.g. COM3 on Windows or a serialx-supported URL
-# Like `socket://192.168.178.21:50000` for an IP connection
+# Create a YncaApi class by specifying a `serial_url` to connect to 
+# your receiver. The `serial_url` may be a device path like COM3 on Windows, 
+# something like /dev/ttyUSB1 on Linux or any URL supported by serialx such as
+# `socket://192.168.178.21:50000`. See https://puddly.github.io/serialx/ for more. 
 receiver = YncaApi("/dev/tty1")
 
 # Initializing takes a while (~10 seconds for a 2 zone receiver) since it communicates
@@ -126,8 +122,6 @@ main.vol_up(2)
 receiver.close()
 ```
 
-The `serial_url` may be a device path or a [URL supported by serialx](https://puddly.github.io/serialx/), such as `socket://`.
-
 ### Tools
 
 The package comes with some tools to help with debugging.
@@ -146,7 +140,7 @@ python3 -m ynca.tools.terminal socket://192.168.178.21:50000
 
 This is a very basic YNCA server intended to be just enough for debugging and testing without connecting to a real device.
 
-The server needs to be filled with data from an actual device and it will basically just repeat the same answers as the real device gave (with a few exceptions).
+The server needs to be filled with data from an actual device and it will basically just repeat the same answers as the real device gave.
 Filling the server can be done by providing it with YNCA logging of a real device, like the ones in the YCNA package repository or a log from your own device e.g. by running `example.py` with loglevel DEBUG (uncomment the line in the example code).
 
 It has some additional commandline options for using different ports, binding to a specific host or testing disconnects
