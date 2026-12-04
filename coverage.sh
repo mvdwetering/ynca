@@ -1,3 +1,3 @@
 #!/bin/sh
-pytest --cov=ynca tests/ --cov-report term-missing --cov-report html
+pytest tests/
 mypy src/ynca --check-untyped-defs

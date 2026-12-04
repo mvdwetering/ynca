@@ -39,4 +39,4 @@ jobs:
       - name: Check typing with mypy
         run: mypy src/ynca --check-untyped-defs
       - name: Test with pytest
-        run: pytest tests --doctest-modules --junitxml=junit/test-results.xml --cov=ynca --cov-report=xml --cov-report=html
+        run: pytest tests --doctest-modules --junitxml=junit/test-results.xml --cov-report=xml --cov-report=html
