@@ -591,3 +591,18 @@ def test_keep_alive(mock_serial: MockSerial) -> None:
         assert message_callback.call_args == mock.call(
             YncaProtocolStatus.OK, "SYS", "MODELNAME", "TESTMODEL"
         )
+
+
+def test_keep_alive_without_response_disconnects(mock_serial: MockSerial) -> None:
+    # No stub, so the keep-alive never gets a response
+    disconnected = threading.Event()
+
+    with mock.patch.object(YncaProtocol, "KEEP_ALIVE_INTERVAL", 0.5):
+        connection = YncaConnection(mock_serial.port)
+        connection.connect(disconnect_callback=disconnected.set)
+        try:
+            assert connection.connected
+            assert disconnected.wait(5)
+            assert not connection.connected
+        finally:
+            connection.close()

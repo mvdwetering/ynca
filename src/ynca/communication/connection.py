@@ -34,6 +34,9 @@ class _ReaderThread(threading.Thread):
             while not self._stop_event.is_set():
                 bytes_read = self._serial_port.readinto(receive_buffer, timeout=1)
                 if not bytes_read:
+                    if self._protocol.is_receive_timed_out:
+                        msg = "Nothing received recently from device, assume connection lost"
+                        raise TimeoutError(msg)
                     continue
 
                 line_buffer.extend(receive_buffer[:bytes_read])

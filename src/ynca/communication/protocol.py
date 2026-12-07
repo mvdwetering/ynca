@@ -62,12 +62,18 @@ class YncaProtocol:
         self._connection_failure_callback: Callable[[Exception], None] | None = None
         self._connected = False
         self._keep_alive_pending: threading.Event = threading.Event()
+        self._last_received = time.monotonic()
         self._communication_log_buffer: LogBuffer = LogBuffer(communication_log_size)
         self.num_commands_sent = 0
 
     @property
     def connected(self) -> bool:
         return self._connected
+
+    @property
+    def is_receive_timed_out(self) -> bool:
+        # Keep-alives are sent when idle, so a healthy device always responds within the expected interval.
+        return time.monotonic() - self._last_received >= 2 * self.KEEP_ALIVE_INTERVAL
 
     def connection_made(self, transport: serialx.BaseSerial) -> None:
         self._serial = transport
@@ -81,6 +87,7 @@ class YncaProtocol:
 
         self._connected = True
         self._keep_alive_pending.clear()
+        self._last_received = time.monotonic()
 
         # When the device is in low power mode the first command is to wake up and gets lost
         # So send a dummy keep-alive on connect and a real one to make sure keep-alive administration is up-to-date
@@ -149,6 +156,7 @@ class YncaProtocol:
                 ignore = True
 
         self._keep_alive_pending.clear()
+        self._last_received = time.monotonic()
 
         if not ignore and self._message_callback is not None:
             self._message_callback(status, subunit, function, value)
